@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, isoDate } from '../../utils';
+
+const notes = (await getCollection('notes')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="Notes" description="One page per topic: the intuition, the key formula, one gotcha, and the notebook where I implemented it.">
+  <div class="page-intro">
+    <h1>Notes</h1>
+    <p>
+      One page per topic: the intuition, the key formula, one gotcha, and a link to the notebook where I implemented it
+      from scratch and with a library.
+    </p>
+  </div>
+
+  {notes.length === 0 ? (
+    <div class="empty">
+      <p>Notes will be published here, one per topic.</p>
+    </div>
+  ) : (
+    <ul class="entries">
+      {notes.map((n) => (
+        <li>
+          <time datetime={isoDate(n.data.date)}>{formatDate(n.data.date)}</time>
+          <div>
+            <a href={`/notes/${n.id}/`}>{n.data.title}</a>
+            <span class="track">{n.data.track}</span>
+            <p>{n.data.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>
+
+<style>
+  .track {
+    margin-left: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

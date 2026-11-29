@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import progress from '../data/progress.json';
+import { formatDate } from '../utils';
+
+const notesCount = (await getCollection('notes')).length;
+const logCount = (await getCollection('log')).filter((e) => e.data.week > 0).length;
+
+const rows = [
+  ...progress.tracks,
+  { name: 'Notes published', done: notesCount },
+  { name: 'Weekly logs written', done: logCount },
+];
+const selfTests: { date: string; score: string; note: string }[] = progress.selfTests;
+---
+
+<Base title="Progress" description="Running counts of problems solved and topics completed, and monthly self-test results.">
+  <div class="page-intro">
+    <h1>Progress</h1>
+    <p>Running counts of problems solved and topics completed. Last updated {formatDate(new Date(progress.updated))}.</p>
+  </div>
+
+  <section>
+    <h2>Counts</h2>
+    <table class="counts">
+      <thead>
+        <tr><th scope="col">Track</th><th scope="col">Count</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{r.name}</th>
+            <td class="num">{r.done}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Monthly self-tests</h2>
+    {selfTests.length === 0 ? (
+      <div class="empty">
+        <p>
+          A timed 90-minute test each month covering coding, ML and statistics, and SQL. Results will be recorded here.
+        </p>
+      </div>
+    ) : (
+      <table class="counts">
+        <thead><tr><th scope="col">Date</th><th scope="col">Score</th><th scope="col">Observations</th></tr></thead>
+        <tbody>
+          {selfTests.map((m) => (
+            <tr><td>{m.date}</td><td>{m.score}</td><td>{m.note}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Base>
+
+<style>
+  .counts {
+    width: 100%;
+    max-width: var(--measure);
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  thead th {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+</style>

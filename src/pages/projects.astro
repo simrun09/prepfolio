@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
+---
+
+<Base title="Projects" description="Projects that go from a prediction to a decision to a measurable result.">
+  <div class="page-intro">
+    <h1>Projects</h1>
+    <p>
+      Each project goes from a prediction to a decision to a measurable business result. Code, live demos and full
+      case studies are added as each project is completed.
+    </p>
+  </div>
+
+  <div class="projects">
+    {rendered.map(({ p, Content }) => (
+      <article id={p.data.code.toLowerCase()} class="project">
+        <header>
+          <span class="code">{p.data.code}</span>
+          <h2>{p.data.title}</h2>
+          <span class="status" data-status={p.data.status}>{p.data.status}</span>
+        </header>
+        <p class="question">{p.data.question}</p>
+        <div class="prose">
+          <Content />
+        </div>
+        {(p.data.repo || p.data.demo) && (
+          <p class="meta">
+            {p.data.repo && <a href={p.data.repo}>Code</a>}
+            {p.data.demo && <a href={p.data.demo}>Live demo</a>}
+          </p>
+        )}
+      </article>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .projects {
+    display: grid;
+    gap: 3rem;
+    max-width: var(--measure);
+  }
+
+  .project {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+  }
+
+  .code {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--blue);
+    font-size: 1.2rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .question {
+    font-size: 1.12rem;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.5rem 0 0;
+  }
+</style>

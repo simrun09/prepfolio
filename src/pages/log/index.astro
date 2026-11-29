@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, isoDate } from '../../utils';
+
+const logs = (await getCollection('log')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="Weekly log" description="A weekly record of what I learned and built, and what's next.">
+  <div class="page-intro">
+    <h1>Weekly log</h1>
+    <p>A weekly record of what I learned and built, and what's next.</p>
+  </div>
+
+  <ul class="entries">
+    {logs.map((e) => (
+      <li>
+        <time datetime={isoDate(e.data.date)}>{formatDate(e.data.date)}</time>
+        <div>
+          <a href={`/log/${e.id}/`}>{e.data.title}</a>
+          <p>{e.data.summary}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>

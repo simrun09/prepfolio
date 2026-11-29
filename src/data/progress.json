@@ -1,0 +1,10 @@
+{
+  "updated": "2026-11-29",
+  "tracks": [
+    { "name": "DSA problems solved", "done": 0 },
+    { "name": "SQL problems solved", "done": 0 },
+    { "name": "ML topics completed", "done": 0 },
+    { "name": "Probability puzzles solved", "done": 0 }
+  ],
+  "selfTests": []
+}

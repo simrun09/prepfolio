@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = 'Simran Sharma, MTech IEOR at IIT Bombay. Notes, projects and a weekly log on machine learning, statistics and operations research.' } = Astro.props;
+const pageTitle = title ? `${title} | Simran Sharma` : 'Simran Sharma';
+
+const links = [
+  { href: '/projects/', label: 'Projects' },
+  { href: '/notes/', label: 'Notes' },
+  { href: '/log/', label: 'Weekly log' },
+  { href: '/progress/', label: 'Progress' },
+  { href: '/cv/', label: 'CV' },
+];
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-name" href="/">Simran Sharma</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            {links.map((l) => (
+              <li>
+                <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Simran Sharma, MTech Industrial Engineering and Operations Research, IIT Bombay.
+          Code for this site is on <a href="https://github.com/simrun09/prepfolio">GitHub</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
